@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: apartment-3d-showcase
+    runtime: static
+    staticPublishPath: .
+    buildCommand: ""

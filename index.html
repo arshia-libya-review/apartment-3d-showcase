@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تصميم الشقة — 2D + 3D + تشطيب كامل 100%</title>
+  <style>
+    :root {
+      --bg: #0f131a;
+      --surface: #171c26;
+      --surface2: #1f2633;
+      --border: #2c3547;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-fg: #082f49;
+      --gold: #f59e0b;
+      --green: #10b981;
+    }
+    body.light {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface2: #f1f5f9;
+      --border: #dce2ec;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #0284c7;
+      --accent-fg: #ffffff;
+      --gold: #d97706;
+      --green: #059669;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand h1 { font-size: 16px; font-weight: 700; }
+    .brand span {
+      font-size: 12px; color: var(--muted);
+      background: var(--surface2); padding: 3px 8px;
+      border-radius: 999px; border: 1px solid var(--border);
+    }
+    .tabs {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      background: var(--bg); padding: 4px;
+      border-radius: 10px; border: 1px solid var(--border);
+    }
+    .tab-btn {
+      background: transparent; color: var(--muted);
+      border: none; padding: 7px 14px; border-radius: 7px;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { background: var(--accent); color: var(--accent-fg); }
+    .tab-btn.active.luxury { background: linear-gradient(135deg, #f59e0b, #d97706); color: #1c1917; }
+    .theme-btn {
+      background: var(--surface2); color: var(--text);
+      border: 1px solid var(--border); padding: 6px 10px;
+      border-radius: 8px; font-size: 12px; cursor: pointer;
+    }
+    main {
+      flex: 1; max-width: 1260px; width: 100%;
+      margin: 0 auto; padding: 14px 16px 20px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .panel { display: none; flex-direction: column; gap: 12px; }
+    .panel.active { display: flex; }
+    .toolbar {
+      display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 8px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 12px; font-size: 12px;
+    }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .ctrl-btn {
+      background: var(--surface2); color: var(--text);
+      border: 1px solid var(--border); padding: 5px 11px;
+      border-radius: 7px; font-size: 12px; font-weight: 500;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .ctrl-btn:hover { border-color: var(--accent); }
+    .ctrl-btn[data-on="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+    .ctrl-btn.gold[data-on="true"] { background: var(--gold); color: #1c1917; border-color: var(--gold); }
+    .grid-2d {
+      display: grid; grid-template-columns: 1fr 310px; gap: 14px; align-items: start;
+    }
+    @media (max-width: 860px) { .grid-2d { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px;
+    }
+    .room-poly { transition: fill-opacity 0.16s ease; cursor: pointer; }
+    .room-poly:hover { fill-opacity: 0.35; }
+    .room-poly.active { fill-opacity: 0.42; stroke: var(--accent); stroke-width: 2.5; }
+    .viewport-wrap {
+      position: relative; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 12px;
+      overflow: hidden;
+    }
+    canvas.c3d {
+      width: 100%; height: 520px; display: block;
+      touch-action: none; cursor: grab;
+    }
+    canvas.c3d:active { cursor: grabbing; }
+    @media (max-width: 640px) { canvas.c3d { height: 390px; } }
+    .hud-bottom {
+      position: absolute; bottom: 12px; left: 12px; right: 12px;
+      display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 8px; pointer-events: none;
+    }
+    .hud-box {
+      pointer-events: auto; display: flex; flex-wrap: wrap; gap: 5px;
+      background: rgba(15,19,26,0.82); backdrop-filter: blur(8px);
+      padding: 6px; border-radius: 9px; border: 1px solid var(--border);
+    }
+    body.light .hud-box { background: rgba(255,255,255,0.88); }
+    .info-row {
+      display: flex; justify-content: space-between; font-size: 13px;
+      padding: 6px 0; border-bottom: 1px solid var(--border);
+    }
+    .info-row:last-of-type { border-bottom: none; }
+    .muted { color: var(--muted); }
+    .pills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .badge {
+      font-size: 11px; padding: 2px 8px; border-radius: 999px;
+      background: var(--surface2); color: var(--accent); border: 1px solid var(--border);
+    }
+    .stats-bar {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 8px;
+    }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px;
+    }
+    .stat-card .k { font-size: 11px; color: var(--muted); }
+    .stat-card .v { font-size: 15px; font-weight: 700; margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>🏠 مشروع تصميم الشقة المتكامل</h1>
+      <span>~100 م² • 3 غرف + صالة + مطبخ + حمام + بلكونتين</span>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="t2d">📐 1. المخطط الهندسي 2D</button>
+      <button class="tab-btn" data-tab="t3d">🧱 2. المجسم المعماري 3D</button>
+      <button class="tab-btn luxury" data-tab="tfinish">✨ 3. التشطيب الكامل 100%</button>
+    </div>
+    <button id="theme-toggle" class="theme-btn">☀️ وضع نهاري</button>
+  </header>
+
+  <main>
+    <!-- Summary Bar -->
+    <div class="stats-bar">
+      <div class="stat-card"><div class="k">غرفة النوم (مستطيلة)</div><div class="v">6 × 4 م (24 م²)</div></div>
+      <div class="stat-card"><div class="k">الصالة</div><div class="v">7 × 4 م (28 م²)</div></div>
+      <div class="stat-card"><div class="k">غرفة 2 (أطفال)</div><div class="v">3 × 4 م (12 م²)</div></div>
+      <div class="stat-card"><div class="k">غرفة 3 (مكتب/ضيوف)</div><div class="v">3 × 3 م (9 م²)</div></div>
+      <div class="stat-card"><div class="k">المطبخ + بلكونة L</div><div class="v">4 × 3 م (12 م²)</div></div>
+      <div class="stat-card"><div class="k">الحمام (شامل الشاور)</div><div class="v">2 × 3 م (6 م²)</div></div>
+    </div>
+
+    <!-- ==================== TAB 1: 2D FLOOR PLAN ==================== -->
+    <section id="panel-t2d" class="panel active">
+      <div class="toolbar">
+        <span class="muted">اضغط على أي فراغ في المخطط لمعرفة تفاصيله ومقاساته.</span>
+        <div class="btn-group">
+          <button id="btn-2d-furn" class="ctrl-btn" data-on="true">الفرش المقترح</button>
+          <button id="btn-2d-dims" class="ctrl-btn" data-on="true">المقاسات</button>
+          <button id="btn-2d-grid" class="ctrl-btn" data-on="true">الشبكة</button>
+        </div>
+      </div>
+      <div class="grid-2d">
+        <div class="card" style="display:flex;justify-content:center;align-items:center;">
+          <svg id="svg2d" viewBox="0 0 650 580" style="width:100%;max-height:520px;user-select:none;" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <pattern id="grid-1m" width="44" height="44" patternUnits="userSpaceOnUse" x="52" y="40">
+                <path d="M 44 0 L 0 0 0 44" fill="none" stroke="var(--border)" stroke-width="0.6" stroke-opacity="0.55" />
+              </pattern>
+              <pattern id="balcony-hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <line x1="0" y1="0" x2="0" y2="10" stroke="var(--muted)" stroke-width="0.7" stroke-opacity="0.32" />
+              </pattern>
+              <pattern id="porch-tile" width="14" height="14" patternUnits="userSpaceOnUse">
+                <path d="M 14 0 L 0 0 0 14" fill="none" stroke="var(--muted)" stroke-width="0.5" stroke-opacity="0.32" />
+              </pattern>
+              <pattern id="wet-tile" width="11" height="11" patternUnits="userSpaceOnUse">
+                <path d="M 11 0 L 0 0 0 11" fill="none" stroke="#38bdf8" stroke-width="0.5" stroke-opacity="0.28" />
+              </pattern>
+            </defs>
+
+            <rect id="layer-grid" x="52" y="40" width="530" height="518" fill="url(#grid-1m)" />
+
+            <g id="layer-rooms">
+              <rect class="room-poly" data-room="kids" x="52" y="40" width="132" height="210" fill="#a855f7" fill-opacity="0.16" />
+              <rect class="room-poly" data-room="office" x="52" y="250" width="132" height="186" fill="#14b8a6" fill-opacity="0.16" />
+              <rect class="room-poly" data-room="porch" x="52" y="436" width="194" height="102" fill="url(#porch-tile)" />
+              <rect class="room-poly" data-room="master" x="184" y="40" width="264" height="176" fill="#3b82f6" fill-opacity="0.16" />
+              <rect class="room-poly" data-room="balcony_top" x="448" y="40" width="80" height="176" fill="url(#balcony-hatch)" />
+              <rect class="room-poly" data-room="living" x="184" y="216" width="344" height="166" fill="#f59e0b" fill-opacity="0.13" />
+              <rect class="room-poly" data-room="entry" x="184" y="382" width="62" height="54" fill="var(--muted)" fill-opacity="0.14" />
+              <rect class="room-poly" data-room="hallway" x="246" y="382" width="88" height="40" fill="var(--muted)" fill-opacity="0.20" />
+              <rect class="room-poly" data-room="bath" x="246" y="422" width="88" height="116" fill="url(#wet-tile)" />
+              <rect class="room-poly" data-room="bath" x="246" y="422" width="88" height="116" fill="#0ea5e9" fill-opacity="0.15" />
+              <rect class="room-poly" data-room="shower" x="246" y="482" width="44" height="56" fill="#0ea5e9" fill-opacity="0.32" />
+              <rect class="room-poly" data-room="kitchen" x="334" y="382" width="176" height="156" fill="#f97316" fill-opacity="0.15" />
+              <!-- بلكونة المطبخ حرف L ماشية لحد نهاية المطبخ بالكامل -->
+              <polygon class="room-poly" data-room="balcony_kitchen"
+                points="510,382 558,382 558,562 334,562 334,538 510,538"
+                fill="url(#balcony-hatch)" />
+            </g>
+
+            <g id="layer-furniture" stroke="var(--muted)" stroke-width="1" fill="none" opacity="0.78">
+              <!-- Master -->
+              <rect x="272" y="50" width="88" height="92" rx="4" />
+              <rect x="280" y="56" width="32" height="16" rx="2" />
+              <rect x="320" y="56" width="32" height="16" rx="2" />
+              <rect x="248" y="52" width="18" height="18" rx="2" />
+              <rect x="366" y="52" width="18" height="18" rx="2" />
+              <rect x="194" y="184" width="110" height="24" rx="2" />
+              <rect x="392" y="158" width="46" height="48" rx="2" />
+              <!-- Kids -->
+              <rect x="60" y="52" width="42" height="78" rx="3" />
+              <rect x="65" y="56" width="32" height="14" rx="2" />
+              <rect x="136" y="52" width="40" height="78" rx="3" />
+              <rect x="141" y="56" width="30" height="14" rx="2" />
+              <rect x="60" y="216" width="76" height="24" rx="2" />
+              <!-- Office -->
+              <rect x="60" y="262" width="66" height="28" rx="2" />
+              <circle cx="93" cy="302" r="9" />
+              <rect x="60" y="382" width="88" height="44" rx="3" />
+              <!-- Living -->
+              <path d="M 408 228 H 516 V 326 H 484 V 260 H 408 Z" />
+              <rect x="426" y="278" width="42" height="26" rx="3" />
+              <rect x="408" y="354" width="86" height="16" rx="2" />
+              <rect x="256" y="256" width="76" height="44" rx="4" />
+              <rect x="268" y="244" width="16" height="8" rx="2" />
+              <rect x="304" y="244" width="16" height="8" rx="2" />
+              <rect x="268" y="304" width="16" height="8" rx="2" />
+              <rect x="304" y="304" width="16" height="8" rx="2" />
+              <!-- Bath -->
+              <rect x="306" y="432" width="22" height="40" rx="2" />
+              <ellipse cx="317" cy="452" rx="6" ry="10" />
+              <rect x="302" y="494" width="24" height="20" rx="5" />
+              <line x1="290" y1="482" x2="290" y2="538" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="4 2" />
+              <line x1="246" y1="482" x2="290" y2="482" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="4 2" />
+              <circle cx="268" cy="510" r="6" />
+              <!-- Kitchen -->
+              <path d="M 340 426 H 364 V 532 H 504 V 506 H 364" />
+              <path d="M 378 388 H 504 V 414 H 378 Z" />
+              <rect x="344" y="468" width="18" height="32" rx="2" />
+              <circle cx="434" cy="401" r="5" />
+              <circle cx="450" cy="401" r="5" />
+              <rect x="468" y="466" width="34" height="32" rx="2" />
+            </g>
+
+            <g id="layer-walls" stroke="var(--text)" stroke-linecap="square" fill="none">
+              <path d="M 52 40 H 448 V 216 H 528 V 382 H 510 V 538 H 246 V 436 H 52 V 40" stroke-width="4" />
+              <path d="M 52 436 V 538 H 246" stroke-width="1.8" stroke-dasharray="5 3" stroke="var(--muted)" />
+              <path d="M 448 40 H 528 V 216" stroke-width="2" stroke-dasharray="5 3" stroke="var(--muted)" />
+              <!-- Full L Kitchen Balcony railing to end of kitchen -->
+              <path d="M 510 382 H 558 V 562 H 334 V 538" stroke-width="2" stroke-dasharray="5 3" stroke="var(--muted)" />
+              <line x1="184" y1="40" x2="184" y2="436" stroke-width="3" />
+              <line x1="184" y1="216" x2="448" y2="216" stroke-width="3" />
+              <line x1="52" y1="250" x2="184" y2="250" stroke-width="3" />
+              <line x1="246" y1="382" x2="510" y2="382" stroke-width="3" />
+              <line x1="246" y1="382" x2="246" y2="538" stroke-width="3" />
+              <line x1="246" y1="422" x2="334" y2="422" stroke-width="2.5" />
+              <line x1="334" y1="382" x2="334" y2="538" stroke-width="3" />
+            </g>
+
+            <g stroke="#10b981" stroke-width="1.5" stroke-dasharray="4 3" fill="none" opacity="0.75">
+              <line x1="215" y1="490" x2="215" y2="356" />
+              <path d="M 210 363 L 215 354 L 220 363" stroke-dasharray="none" />
+            </g>
+
+            <g id="layer-openings">
+              <rect x="49" y="108" width="6" height="66" fill="var(--surface)" stroke="var(--accent)" stroke-width="2" />
+              <rect x="49" y="314" width="6" height="62" fill="var(--surface)" stroke="var(--accent)" stroke-width="2" />
+              <rect x="272" y="37" width="88" height="6" fill="var(--surface)" stroke="var(--accent)" stroke-width="2" />
+              <rect x="525" y="264" width="6" height="68" fill="var(--surface)" stroke="var(--accent)" stroke-width="2" />
+              <rect x="270" y="535" width="40" height="6" fill="var(--surface)" stroke="var(--accent)" stroke-width="2" />
+              <rect x="386" y="535" width="66" height="6" fill="var(--surface)" stroke="var(--accent)" stroke-width="2" />
+
+              <!-- Doors -->
+              <line x1="194" y1="436" x2="236" y2="436" stroke="var(--surface)" stroke-width="5" />
+              <path d="M 194 436 L 194 398 A 38 38 0 0 1 232 436" fill="none" stroke="#10b981" stroke-width="2" />
+
+              <line x1="266" y1="382" x2="302" y2="382" stroke="var(--surface)" stroke-width="4" />
+              <path d="M 266 382 L 266 414 A 32 32 0 0 0 298 382" fill="none" stroke="#f59e0b" stroke-width="1.8" />
+
+              <line x1="260" y1="422" x2="292" y2="422" stroke="var(--surface)" stroke-width="4" />
+              <path d="M 260 422 L 260 452 A 30 30 0 0 0 290 422" fill="none" stroke="var(--muted)" stroke-width="1.4" />
+
+              <line x1="334" y1="386" x2="334" y2="418" stroke="var(--surface)" stroke-width="4" />
+              <path d="M 334 386 L 364 386 A 30 30 0 0 1 334 416" fill="none" stroke="var(--muted)" stroke-width="1.5" />
+
+              <line x1="510" y1="440" x2="510" y2="474" stroke="var(--surface)" stroke-width="4" />
+              <line x1="198" y1="216" x2="234" y2="216" stroke="var(--surface)" stroke-width="4" />
+              <path d="M 198 216 L 198 182 A 34 34 0 0 1 232 216" fill="none" stroke="var(--muted)" stroke-width="1.5" />
+
+              <line x1="184" y1="218" x2="184" y2="248" stroke="var(--surface)" stroke-width="4" />
+              <path d="M 184 218 L 154 218 A 30 30 0 0 0 184 248" fill="none" stroke="var(--muted)" stroke-width="1.5" />
+
+              <line x1="448" y1="110" x2="448" y2="146" stroke="var(--surface)" stroke-width="4" />
+              <line x1="184" y1="364" x2="184" y2="396" stroke="var(--surface)" stroke-width="4" />
+              <path d="M 184 364 L 152 364 A 32 32 0 0 0 184 396" fill="none" stroke="var(--muted)" stroke-width="1.4" />
+            </g>
+
+            <g text-anchor="middle" fill="var(--text)" font-size="13" font-weight="600" style="pointer-events:none;">
+              <text x="118" y="156">غرفة 2 (أطفال)</text>
+              <text x="118" y="173" font-size="11" fill="var(--muted)" font-weight="400">3 × 4 م</text>
+              <text x="118" y="344">غرفة 3</text>
+              <text x="118" y="360" font-size="10.5" fill="var(--muted)" font-weight="400">مكتب / ضيوف (3×3)</text>
+              <text x="148" y="492" font-size="12" fill="var(--muted)">رصيف أمام المدخل</text>
+              <text x="316" y="126">غرفة النوم</text>
+              <text x="316" y="143" font-size="11" fill="var(--muted)" font-weight="400">6 × 4 م (مستطيلة)</text>
+              <text x="488" y="130" font-size="11.5">بلكونة</text>
+              <text x="370" y="294" font-size="15">الصالة</text>
+              <text x="370" y="312" font-size="11.5" fill="var(--muted)" font-weight="400">7 × 4 م</text>
+              <text x="215" y="410" font-size="9.5">مدخل</text>
+              <text x="215" y="452" font-size="9.5" fill="#10b981">باب الرئيسي</text>
+              <text x="290" y="406" font-size="11">الطرقة</text>
+              <text x="284" y="374" font-size="9.5" fill="#f59e0b">باب الطرقة</text>
+              <text x="290" y="458">الحمام</text>
+              <text x="290" y="473" font-size="10.5" fill="var(--muted)" font-weight="400">2 × 3 م</text>
+              <text x="268" y="514" font-size="9.5">شاور</text>
+              <text x="422" y="460">المطبخ</text>
+              <text x="422" y="476" font-size="11" fill="var(--muted)" font-weight="400">4 × 3 م</text>
+              <text x="534" y="466" font-size="10">بلكونة L</text>
+              <text x="430" y="554" font-size="9.5" fill="var(--muted)">امتداد بلكونة المطبخ</text>
+            </g>
+
+            <g id="layer-dims" stroke="var(--muted)" stroke-width="0.9" fill="var(--muted)" font-size="10.5" text-anchor="middle">
+              <line x1="52" y1="16" x2="184" y2="16" /><text x="118" y="12" stroke="none">3.0 م</text>
+              <line x1="184" y1="16" x2="448" y2="16" /><text x="316" y="12" stroke="none">6.0 م</text>
+              <line x1="448" y1="16" x2="528" y2="16" /><text x="488" y="12" stroke="none">1.8 م</text>
+              <line x1="246" y1="575" x2="334" y2="575" /><text x="290" y="572" stroke="none">2.0 م</text>
+              <line x1="334" y1="575" x2="510" y2="575" /><text x="422" y="572" stroke="none">4.0 م</text>
+              <line x1="16" y1="40" x2="16" y2="250" /><text x="10" y="145" stroke="none" transform="rotate(-90 10 145)">4.0 م</text>
+              <line x1="16" y1="250" x2="16" y2="436" /><text x="10" y="343" stroke="none" transform="rotate(-90 10 343)">3.0 م</text>
+              <line x1="580" y1="216" x2="580" y2="382" /><text x="592" y="299" stroke="none" transform="rotate(90 592 299)">4.0 م</text>
+              <line x1="580" y1="382" x2="580" y2="538" /><text x="592" y="460" stroke="none" transform="rotate(90 592 460)">3.0 م</text>
+            </g>
+          </svg>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong id="i-title" style="font-size:15px;">غرفة النوم الرئيسية</strong>
+              <span id="i-area" class="badge">24 م²</span>
+            </div>
+            <div class="info-row"><span class="muted">الأبعاد</span><span id="i-dims">6.0 × 4.0 م</span></div>
+            <div class="info-row"><span class="muted">الفتحات</span><span id="i-open">شباك + باب بلكونة</span></div>
+            <p id="i-note" class="muted" style="font-size:12.5px;line-height:1.6;margin-top:8px;">غرفة ماستر مستطيلة واسعة 6 في 4 متر مع بلكونة جانبية.</p>
+          </div>
+          <div class="card">
+            <div class="muted" style="font-size:12px;">اختار فراغ للمعاينة السريعة:</div>
+            <div id="room-pills" class="pills"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: 3D ARCHITECTURAL MODEL ==================== -->
+    <section id="panel-t3d" class="panel">
+      <div class="toolbar">
+        <span class="muted">المجسم المعماري 3D (اسحب للتدوير 360° • عجلة الماوس للتكبير)</span>
+        <div class="btn-group">
+          <button id="m3d-walls" class="ctrl-btn" data-on="true">حوائط نصفية</button>
+          <button id="m3d-furn" class="ctrl-btn" data-on="true">توزيع الفرش</button>
+          <button id="m3d-labels" class="ctrl-btn" data-on="true">أسماء الأوض</button>
+          <button id="m3d-spin" class="ctrl-btn" data-on="false">دوران تلقائي</button>
+        </div>
+      </div>
+      <div class="viewport-wrap">
+        <canvas id="canvas-arch" class="c3d"></canvas>
+        <div class="hud-bottom">
+          <div class="hud-box" id="arch-cams">
+            <button class="ctrl-btn" data-cam="iso" data-on="true">منظور عام</button>
+            <button class="ctrl-btn" data-cam="master" data-on="false">أوضة النوم 6×4</button>
+            <button class="ctrl-btn" data-cam="living" data-on="false">الصالة</button>
+            <button class="ctrl-btn" data-cam="wet" data-on="false">الحمام والمطبخ</button>
+            <button class="ctrl-btn" data-cam="top" data-on="false">مسقط علوي</button>
+          </div>
+          <div class="hud-box">
+            <button id="arch-zout" class="ctrl-btn">−</button>
+            <button id="arch-zin" class="ctrl-btn">+</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: 100% LUXURY FINISHED 3D ==================== -->
+    <section id="panel-tfinish" class="panel">
+      <div class="toolbar">
+        <div class="btn-group">
+          <span class="muted" style="margin-left:4px;">ستايل التشطيب:</span>
+          <button class="ctrl-btn gold style-btn" data-style="warm" data-on="true">✨ مودرن دافئ</button>
+          <button class="ctrl-btn gold style-btn" data-style="classic" data-on="false">🏛️ نيو كلاسيك</button>
+          <button class="ctrl-btn gold style-btn" data-style="urban" data-on="false">🖤 رمادي عصري</button>
+        </div>
+        <div class="btn-group">
+          <button id="fin-light" class="ctrl-btn gold" data-on="true">💡 إضاءة دافئة</button>
+          <button id="fin-walls" class="ctrl-btn" data-on="true">حوائط نصفية</button>
+          <button id="fin-labels" class="ctrl-btn" data-on="false">أسماء الأوض</button>
+          <button id="fin-spin" class="ctrl-btn gold" data-on="true">🔄 دوران تلقائي</button>
+        </div>
+      </div>
+      <div class="viewport-wrap">
+        <canvas id="canvas-fin" class="c3d"></canvas>
+        <div class="hud-bottom">
+          <div class="hud-box" id="fin-cams">
+            <button class="ctrl-btn gold" data-cam="iso" data-on="true">جولة عامة</button>
+            <button class="ctrl-btn gold" data-cam="master" data-on="false">الماستر 6×4</button>
+            <button class="ctrl-btn gold" data-cam="living" data-on="false">الريسبشن</button>
+            <button class="ctrl-btn gold" data-cam="wet" data-on="false">المطبخ والحمام</button>
+            <button class="ctrl-btn gold" data-cam="kids" data-on="false">غرفة 2 و 3</button>
+          </div>
+          <div class="hud-box">
+            <button id="fin-zout" class="ctrl-btn">−</button>
+            <button id="fin-zin" class="ctrl-btn">+</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ---------- TABS & THEME ----------
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
+      };
+    });
+
+    const themeBtn = document.getElementById("theme-toggle");
+    themeBtn.onclick = () => {
+      document.body.classList.toggle("light");
+      themeBtn.textContent = document.body.classList.contains("light") ? "🌙 وضع ليلي" : "☀️ وضع نهاري";
+    };
+
+    // ---------- 2D INTERACTION ----------
+    const rooms2d = {
+      master:  { t: "غرفة النوم الرئيسية", a: "24 م²", d: "6.0 × 4.0 م (مستطيلة)", o: "شباك بحري + باب بلكونة", n: "غرفة ماستر مستطيلة واسعة تسع سرير كينج ودولاب كبير وتسريحة." },
+      living:  { t: "الصالة", a: "28 م²", d: "7.0 × 4.0 م", o: "شباك شرقي + مدخل مباشر", n: "قلب الشقة، تسع ركنة حرف L وسفرة 6 كراسي وتفتح على الطرقة والأوض." },
+      kids:    { t: "غرفة 2 (الأطفال)", a: "12 م²", d: "3.0 × 4.0 م", o: "باب قدام جنب غرفة النوم + شباك", n: "محاذية لغرفة النوم فوق وتسع سريرين أطفال ودولاب." },
+      office:  { t: "غرفة 3 (مكتب / ضيوف)", a: "9 م²", d: "3.0 × 3.0 م", o: "شباك غربي", n: "تقع فوق الرصيف مباشرة، مثالية لمكتب عمل أو غرفة ضيوف." },
+      kitchen: { t: "المطبخ", a: "12 م²", d: "4.0 × 3.0 م", o: "باب من الطرقة + شباك + بلكونة L", n: "مدخله من نهاية الطرقة وتحيط به بلكونة حرف L لحد نهاية المطبخ." },
+      bath:    { t: "الحمام (شامل الشاور)", a: "6 م²", d: "2.0 × 3.0 م (مستطيل)", o: "باب من الطرقة + شباك", n: "حمام مستطيل طولي مع كابينة شاور مدمجة داخله." },
+      shower:  { t: "كابينة الشاور", a: "1.2 م²", d: "1.0 × 1.2 م", o: "داخل الحمام", n: "شاور زجاجي مدمج داخل الحمام المستطيل." },
+      hallway: { t: "الطرقة", a: "1.8 م²", d: "2.0 × 0.9 م", o: "من الصالة ← الحمام والمطبخ", n: "داخلة مع الحمام ومحاذية لنهاية المطبخ." },
+      entry:   { t: "المدخل", a: "2 م²", d: "~1.2 × 1.4 م", o: "باب الرئيسي ← الصالة", n: "مدخل قصير ومباشر للصالة." },
+      porch:   { t: "الرصيف أمام المدخل", a: "خارجي", d: "أمام باب الشقة", o: "مدخل الشقة", n: "رصيف مريح أمام الباب الرئيسي." },
+      balcony_top:     { t: "البلكونة الرئيسية", a: "7 م²", d: "1.8 × 4.0 م", o: "من غرفة النوم", n: "بلكونة واسعة بطول غرفة النوم." },
+      balcony_kitchen: { t: "بلكونة المطبخ (حرف L)", a: "6 م²", d: "ممتدة لنهاية المطبخ", o: "من المطبخ", n: "بلكونة خدمات حرف L ماشية مع المطبخ لحد نهايته." }
+    };
+
+    const pillsWrap = document.getElementById("room-pills");
+    function pickRoom(k) {
+      const r = rooms2d[k]; if (!r) return;
+      document.getElementById("i-title").textContent = r.t;
+      document.getElementById("i-area").textContent = r.a;
+      document.getElementById("i-dims").textContent = r.d;
+      document.getElementById("i-open").textContent = r.o;
+      document.getElementById("i-note").textContent = r.n;
+      document.querySelectorAll(".room-poly").forEach(e => e.classList.toggle("active", e.dataset.room === k));
+      document.querySelectorAll(".rpill").forEach(b => b.dataset.on = String(b.dataset.room === k));
+    }
+    Object.entries(rooms2d).forEach(([k, r]) => {
+      const b = document.createElement("button");
+      b.className = "ctrl-btn rpill"; b.dataset.room = k; b.textContent = r.t;
+      b.onclick = () => pickRoom(k);
+      pillsWrap.appendChild(b);
+    });
+    document.querySelectorAll(".room-poly").forEach(e => e.onclick = () => pickRoom(e.dataset.room));
+    [["btn-2d-furn","layer-furniture"],["btn-2d-dims","layer-dims"],["btn-2d-grid","layer-grid"]].forEach(([bid, lid]) => {
+      const b = document.getElementById(bid), l = document.getElementById(lid);
+      b.onclick = () => { const on = b.dataset.on !== "true"; b.dataset.on = String(on); l.style.display = on ? "" : "none"; };
+    });
+    pickRoom("master");
+
+    // ---------- SHARED 3D ENGINE (Supports Architectural & 100% Finished Modes) ----------
+    const CX = 5.6, CZ = 5.7;
+
+    const floors = [
+      { x1: 0, z1: 0, x2: 3.0, z2: 4.8, c: "wood2" },
+      { x1: 0, z1: 4.8, x2: 3.0, z2: 9.0, c: "wood3" },
+      { x1: 0, z1: 9.0, x2: 4.4, z2: 11.3, c: "porch" },
+      { x1: 3.0, z1: 0, x2: 9.0, z2: 4.0, c: "wood1" },        // Master 6x4m rectangular!
+      { x1: 9.0, z1: 0, x2: 10.8, z2: 4.0, c: "balcony" },
+      { x1: 3.0, z1: 4.0, x2: 10.8, z2: 7.8, c: "marble" },
+      { x1: 3.0, z1: 7.8, x2: 4.4, z2: 9.0, c: "marble" },
+      { x1: 4.4, z1: 7.8, x2: 6.4, z2: 8.7, c: "tileHall" },
+      { x1: 4.4, z1: 8.7, x2: 6.4, z2: 11.3, c: "tileBath" },
+      { x1: 4.4, z1: 10.0, x2: 5.4, z2: 11.3, c: "showerFloor", y: 0.04 },
+      { x1: 6.4, z1: 7.8, x2: 10.4, z2: 11.3, c: "tileKitchen" },
+      // Full L-shaped kitchen balcony running all the way to the end of the kitchen (x: 6.4..11.5)!
+      { x1: 10.4, z1: 7.8, x2: 11.5, z2: 12.1, c: "balcony" },
+      { x1: 6.4, z1: 11.3, x2: 10.4, z2: 12.1, c: "balcony" }
+    ];
+
+    const wallSegments = [
+      { x1: 0, z1: 0, x2: 5.0, z2: 0, t: 0.18, k: "wall" },
+      { x1: 5.0, z1: 0, x2: 7.0, z2: 0, t: 0.18, k: "window" },
+      { x1: 7.0, z1: 0, x2: 9.0, z2: 0, t: 0.18, k: "wall" },
+      { x1: 0, z1: 0, x2: 0, z2: 1.5, t: 0.18, k: "wall" },
+      { x1: 0, z1: 1.5, x2: 0, z2: 3.1, t: 0.18, k: "window" },
+      { x1: 0, z1: 3.1, x2: 0, z2: 6.2, t: 0.18, k: "wall" },
+      { x1: 0, z1: 6.2, x2: 0, z2: 7.6, t: 0.18, k: "window" },
+      { x1: 0, z1: 7.6, x2: 0, z2: 9.0, t: 0.18, k: "wall" },
+      { x1: 0, z1: 9.0, x2: 3.2, z2: 9.0, t: 0.18, k: "wall" },
+      { x1: 4.2, z1: 9.0, x2: 4.4, z2: 9.0, t: 0.18, k: "wall" },
+      { x1: 4.4, z1: 7.8, x2: 4.4, z2: 11.3, t: 0.16, k: "wall" },
+      { x1: 4.4, z1: 11.3, x2: 5.0, z2: 11.3, t: 0.18, k: "wall" },
+      { x1: 5.0, z1: 11.3, x2: 5.9, z2: 11.3, t: 0.18, k: "window" },
+      { x1: 5.9, z1: 11.3, x2: 7.6, z2: 11.3, t: 0.18, k: "wall" },
+      { x1: 7.6, z1: 11.3, x2: 9.1, z2: 11.3, t: 0.18, k: "window" },
+      { x1: 9.1, z1: 11.3, x2: 10.4, z2: 11.3, t: 0.18, k: "wall" },
+      { x1: 10.4, z1: 7.8, x2: 10.4, z2: 9.1, t: 0.18, k: "wall" },
+      { x1: 10.4, z1: 9.9, x2: 10.4, z2: 11.3, t: 0.18, k: "wall" },
+      { x1: 10.8, z1: 4.0, x2: 10.8, z2: 5.1, t: 0.18, k: "wall" },
+      { x1: 10.8, z1: 5.1, x2: 10.8, z2: 6.7, t: 0.18, k: "window" },
+      { x1: 10.8, z1: 6.7, x2: 10.8, z2: 7.8, t: 0.18, k: "wall" },
+      { x1: 10.4, z1: 7.8, x2: 10.8, z2: 7.8, t: 0.18, k: "wall" },
+      { x1: 9.0, z1: 0, x2: 9.0, z2: 1.6, t: 0.16, k: "wall" },
+      { x1: 9.0, z1: 2.4, x2: 9.0, z2: 4.0, t: 0.16, k: "wall" },
+      { x1: 9.0, z1: 4.0, x2: 10.8, z2: 4.0, t: 0.16, k: "wall" },
+      { x1: 3.0, z1: 0, x2: 3.0, z2: 4.05, t: 0.14, k: "wall" },
+      { x1: 3.0, z1: 4.75, x2: 3.0, z2: 7.3, t: 0.14, k: "wall" },
+      { x1: 3.0, z1: 8.1, x2: 3.0, z2: 9.0, t: 0.14, k: "wall" },
+      { x1: 0, z1: 4.8, x2: 3.0, z2: 4.8, t: 0.14, k: "wall" },
+      { x1: 3.0, z1: 4.0, x2: 3.3, z2: 4.0, t: 0.14, k: "wall" },
+      { x1: 4.15, z1: 4.0, x2: 9.0, z2: 4.0, t: 0.14, k: "wall" },
+      { x1: 4.4, z1: 7.8, x2: 4.85, z2: 7.8, t: 0.14, k: "wall" },
+      { x1: 5.65, z1: 7.8, x2: 10.4, z2: 7.8, t: 0.14, k: "wall" },
+      { x1: 4.4, z1: 8.7, x2: 4.75, z2: 8.7, t: 0.12, k: "wall" },
+      { x1: 5.45, z1: 8.7, x2: 6.4, z2: 8.7, t: 0.12, k: "wall" },
+      { x1: 6.4, z1: 8.7, x2: 6.4, z2: 11.3, t: 0.14, k: "wall" },
+      { x1: 5.4, z1: 10.0, x2: 5.4, z2: 11.3, t: 0.05, k: "glass" },
+      { x1: 4.4, z1: 10.0, x2: 4.95, z2: 10.0, t: 0.05, k: "glass" },
+      // Balconies railings (full L kitchen balcony!)
+      { x1: 9.0, z1: 0, x2: 10.8, z2: 0, t: 0.08, k: "railing" },
+      { x1: 10.8, z1: 0, x2: 10.8, z2: 4.0, t: 0.08, k: "railing" },
+      { x1: 10.4, z1: 7.8, x2: 11.5, z2: 7.8, t: 0.08, k: "railing" },
+      { x1: 11.5, z1: 7.8, x2: 11.5, z2: 12.1, t: 0.08, k: "railing" },
+      { x1: 6.4, z1: 12.1, x2: 11.5, z2: 12.1, t: 0.08, k: "railing" },
+      { x1: 6.4, z1: 11.3, x2: 6.4, z2: 12.1, t: 0.08, k: "railing" }
+    ];
+
+    const baseFurniture = [
+      // Master 6x4
+      { x: 5.0, z: 0.28, w: 2.0, d: 2.1, y: 0, h: 0.5, c: "bed" },
+      { x: 5.0, z: 0.2,  w: 2.0, d: 0.14, y: 0, h: 1.15, c: "headboard" },
+      { x: 5.18, z: 0.4, w: 0.75, d: 0.44, y: 0.5, h: 0.15, c: "pillow" },
+      { x: 6.07, z: 0.4, w: 0.75, d: 0.44, y: 0.5, h: 0.15, c: "pillow" },
+      { x: 4.42, z: 0.3, w: 0.46, d: 0.46, y: 0, h: 0.48, c: "woodDark" },
+      { x: 7.12, z: 0.3, w: 0.46, d: 0.46, y: 0, h: 0.48, c: "woodDark" },
+      { x: 3.2,  z: 3.25, w: 2.6, d: 0.6, y: 0, h: 1.75, c: "wardrobe" },
+      { x: 7.55, z: 2.95, w: 1.2, d: 0.5, y: 0, h: 0.85, c: "woodDark" },
+      // Kids
+      { x: 0.25, z: 0.25, w: 1.0, d: 1.9, y: 0, h: 0.46, c: "bedKids" },
+      { x: 0.35, z: 0.35, w: 0.8, d: 0.35, y: 0.46, h: 0.12, c: "pillow" },
+      { x: 1.8,  z: 0.25, w: 1.0, d: 1.9, y: 0, h: 0.46, c: "bedKids" },
+      { x: 1.9,  z: 0.35, w: 0.8, d: 0.35, y: 0.46, h: 0.12, c: "pillow" },
+      { x: 0.25, z: 4.08, w: 1.75, d: 0.55, y: 0, h: 1.65, c: "wardrobe" },
+      // Office
+      { x: 0.25, z: 5.05, w: 1.55, d: 0.68, y: 0, h: 0.75, c: "woodDark" },
+      { x: 0.8,  z: 5.85, w: 0.46, d: 0.46, y: 0, h: 0.46, c: "sofa" },
+      { x: 0.25, z: 7.82, w: 2.05, d: 0.96, y: 0, h: 0.48, c: "sofa2" },
+      { x: 0.25, z: 8.6,  w: 2.05, d: 0.18, y: 0.48, h: 0.38, c: "sofa2" },
+      // Living
+      { x: 8.05, z: 4.25, w: 2.5, d: 0.88, y: 0, h: 0.45, c: "sofa" },
+      { x: 8.05, z: 4.25, w: 2.5, d: 0.2, y: 0.45, h: 0.38, c: "sofa" },
+      { x: 9.67, z: 5.13, w: 0.88, d: 1.55, y: 0, h: 0.45, c: "sofa" },
+      { x: 10.35, z: 5.13, w: 0.2, d: 1.55, y: 0.45, h: 0.38, c: "sofa" },
+      { x: 8.35, z: 5.45, w: 1.0, d: 0.62, y: 0, h: 0.38, c: "tableTop" },
+      { x: 7.9,  z: 7.25, w: 2.2, d: 0.42, y: 0, h: 0.52, c: "woodDark" },
+      // Dining
+      { x: 4.6,  z: 5.1,  w: 1.75, d: 0.96, y: 0, h: 0.74, c: "tableTop" },
+      { x: 4.82, z: 4.74, w: 0.42, d: 0.32, y: 0, h: 0.46, c: "chair" },
+      { x: 5.65, z: 4.74, w: 0.42, d: 0.32, y: 0, h: 0.46, c: "chair" },
+      { x: 4.82, z: 6.12, w: 0.42, d: 0.32, y: 0, h: 0.46, c: "chair" },
+      { x: 5.65, z: 6.12, w: 0.42, d: 0.32, y: 0, h: 0.46, c: "chair" },
+      // Bath
+      { x: 5.75, z: 9.0,  w: 0.55, d: 0.92, y: 0, h: 0.82, c: "ceramic" },
+      { x: 5.75, z: 10.25, w: 0.55, d: 0.46, y: 0, h: 0.45, c: "ceramic" },
+      // Kitchen
+      { x: 7.2,  z: 7.95, w: 3.0, d: 0.62, y: 0, h: 0.88, c: "counter" },
+      { x: 6.55, z: 8.8,  w: 0.62, d: 2.35, y: 0, h: 0.88, c: "counter" },
+      { x: 9.55, z: 10.25, w: 0.72, d: 0.72, y: 0, h: 1.72, c: "fridge" }
+    ];
+
+    // Extra 100% Finished Luxury Details (rugs, TV glow, lamps, plants, cushions, upper cabinets, backlit mirror!)
+    const luxuryExtras = [
+      // Rugs (thin boxes on floor)
+      { x: 7.9, z: 4.95, w: 2.1, d: 1.9, y: 0.01, h: 0.03, c: "rug" },
+      { x: 4.5, z: 1.3,  w: 3.0, d: 1.6, y: 0.01, h: 0.03, c: "rug" },
+      { x: 0.7, z: 2.4,  w: 1.6, d: 1.2, y: 0.01, h: 0.03, c: "rug2" },
+      // Glowing TV Screen on living console
+      { x: 8.25, z: 7.45, w: 1.5, d: 0.08, y: 0.65, h: 0.82, c: "tvScreen" },
+      // Accent throw blanket on Master bed
+      { x: 5.02, z: 1.65, w: 1.96, d: 0.65, y: 0.5, h: 0.05, c: "accentDecor" },
+      // Nightstand Warm Lamps
+      { x: 4.55, z: 0.42, w: 0.22, d: 0.22, y: 0.48, h: 0.34, c: "lampGlow" },
+      { x: 7.22, z: 0.42, w: 0.22, d: 0.22, y: 0.48, h: 0.34, c: "lampGlow" },
+      // Sofa Accent Cushions
+      { x: 8.35, z: 4.48, w: 0.32, d: 0.22, y: 0.45, h: 0.26, c: "accentDecor" },
+      { x: 9.25, z: 4.48, w: 0.32, d: 0.22, y: 0.45, h: 0.26, c: "accentDecor" },
+      { x: 10.05, z: 5.65, w: 0.22, d: 0.32, y: 0.45, h: 0.26, c: "accentDecor" },
+      // Office monitor
+      { x: 0.65, z: 5.18, w: 0.65, d: 0.08, y: 0.75, h: 0.4, c: "tvScreen" },
+      // Bathroom LED backlit mirror
+      { x: 6.26, z: 9.1,  w: 0.06, d: 0.72, y: 1.0, h: 0.65, c: "lampGlow" },
+      // Kitchen marble countertop slab + stove top
+      { x: 7.2,  z: 7.95, w: 3.0, d: 0.64, y: 0.88, h: 0.06, c: "marbleTop" },
+      { x: 6.55, z: 8.8,  w: 0.64, d: 2.35, y: 0.88, h: 0.06, c: "marbleTop" },
+      { x: 8.35, z: 8.05, w: 0.75, d: 0.48, y: 0.94, h: 0.04, c: "stove" },
+      // Potted Plants (Balconies, Living Room, Porch)
+      { x: 9.8,  z: 0.35, w: 0.42, d: 0.42, y: 0, h: 0.35, c: "pot" },
+      { x: 9.75, z: 0.3,  w: 0.52, d: 0.52, y: 0.35, h: 0.65, c: "plant" },
+      { x: 9.8,  z: 3.25, w: 0.42, d: 0.42, y: 0, h: 0.35, c: "pot" },
+      { x: 9.75, z: 3.2,  w: 0.52, d: 0.52, y: 0.35, h: 0.55, c: "plant" },
+      { x: 10.15, z: 7.2, w: 0.38, d: 0.38, y: 0, h: 0.32, c: "pot" },
+      { x: 10.1, z: 7.15, w: 0.48, d: 0.48, y: 0.32, h: 0.78, c: "plant" },
+      { x: 0.3,  z: 9.25, w: 0.45, d: 0.45, y: 0, h: 0.38, c: "pot" },
+      { x: 0.25, z: 9.2,  w: 0.55, d: 0.55, y: 0.38, h: 0.68, c: "plant" },
+      // Balcony lounge chairs
+      { x: 9.45, z: 1.5,  w: 0.65, d: 0.65, y: 0, h: 0.45, c: "chair" },
+      { x: 9.45, z: 2.35, w: 0.65, d: 0.65, y: 0, h: 0.45, c: "chair" }
+    ];
+
+    const labels3d = [
+      { x: 6.0, z: 2.0,  t: "غرفة النوم (6×4 م)" },
+      { x: 1.5, z: 2.4,  t: "غرفة 2 (أطفال)" },
+      { x: 1.5, z: 6.9,  t: "غرفة 3 (مكتب)" },
+      { x: 6.8, z: 6.1,  t: "الصالة (7×4 م)" },
+      { x: 5.4, z: 10.0, t: "الحمام" },
+      { x: 8.4, z: 9.6,  t: "المطبخ" },
+      { x: 9.9, z: 2.0,  t: "بلكونة" },
+      { x: 9.0, z: 11.7, t: "بلكونة المطبخ L" },
+      { x: 2.2, z: 10.2, t: "الرصيف" }
+    ];
+
+    const stylePalettes = {
+      arch: {
+        bgDark: "#12161f", bgLight: "#eef2f6",
+        wood1: "#8d7b68", wood2: "#857463", wood3: "#8a7866",
+        marble: "#4b5563", porch: "#374151", balcony: "#475569",
+        tileHall: "#525c6b", tileBath: "#2b5b70", showerFloor: "#1e6e8a", tileKitchen: "#665c52",
+        wallTop: "#e2e8f0", wallA: "#94a3b8", wallB: "#64748b",
+        winGlass: "rgba(56,189,248,0.45)", glass: "rgba(56,189,248,0.28)", rail: "#94a3b8",
+        bed: "#6366f1", headboard: "#4f46e5", bedKids: "#0ea5e9", pillow: "#f1f5f9",
+        woodDark: "#78583c", wardrobe: "#8c694a", tableTop: "#78583c",
+        sofa: "#3b82f6", sofa2: "#14b8a6", chair: "#a6805c",
+        ceramic: "#e2e8f0", counter: "#9ca3af", fridge: "#64748b"
+      },
+      warm: {
+        bgDark: "#15120f", bgLight: "#f6f1ea",
+        wood1: "#c69f73", wood2: "#be986c", wood3: "#c29c70",
+        marble: "#e6dfd5", porch: "#b8afa3", balcony: "#c7beb2",
+        tileHall: "#ddd5ca", tileBath: "#bcd6dc", showerFloor: "#9bc4ce", tileKitchen: "#e2d8cb",
+        wallTop: "#faf6f0", wallA: "#e5dcd0", wallB: "#cfc3b3",
+        winGlass: "rgba(125,211,252,0.46)", glass: "rgba(125,211,252,0.28)", rail: "#78716c",
+        bed: "#f5efe6", headboard: "#8c6239", bedKids: "#60a5fa", pillow: "#ffffff",
+        woodDark: "#6f4e37", wardrobe: "#9c7450", tableTop: "#8b5e3c",
+        sofa: "#334e68", sofa2: "#2f6f68", chair: "#b08968",
+        ceramic: "#ffffff", counter: "#d6ccc2", fridge: "#94a3b8",
+        rug: "#d4b996", rug2: "#93c5fd", tvScreen: "#1e293b", accentDecor: "#d97706",
+        lampGlow: "#fde047", marbleTop: "#f8fafc", stove: "#1e293b", pot: "#9a5b3c", plant: "#22c55e"
+      },
+      classic: {
+        bgDark: "#141316", bgLight: "#f5f3f7",
+        wood1: "#b89f82", wood2: "#b2997c", wood3: "#b59c7f",
+        marble: "#efeae2", porch: "#c4beb5", balcony: "#d2ccc4",
+        tileHall: "#e6e0d7", tileBath: "#cfe0e3", showerFloor: "#b4cfd4", tileKitchen: "#ebe5dc",
+        wallTop: "#fdfbf7", wallA: "#e8e1d5", wallB: "#d6cdbe",
+        winGlass: "rgba(147,197,253,0.42)", glass: "rgba(147,197,253,0.26)", rail: "#a8a29e",
+        bed: "#faf5ef", headboard: "#a68a64", bedKids: "#a78bfa", pillow: "#ffffff",
+        woodDark: "#7f5539", wardrobe: "#d4c3b0", tableTop: "#9c6644",
+        sofa: "#9a8c98", sofa2: "#6b705c", chair: "#b08968",
+        ceramic: "#ffffff", counter: "#e6dfd5", fridge: "#cbd5e1",
+        rug: "#c9ada7", rug2: "#ddd6fe", tvScreen: "#1e293b", accentDecor: "#b45309",
+        lampGlow: "#fef08a", marbleTop: "#ffffff", stove: "#27272a", pot: "#a68a64", plant: "#16a34a"
+      },
+      urban: {
+        bgDark: "#0e1116", bgLight: "#edf0f5",
+        wood1: "#8b7e74", wood2: "#82766d", wood3: "#877a70",
+        marble: "#cbd5e1", porch: "#94a3b8", balcony: "#94a3b8",
+        tileHall: "#cbd5e1", tileBath: "#94a3b8", showerFloor: "#64748b", tileKitchen: "#d1d5db",
+        wallTop: "#f8fafc", wallA: "#cbd5e1", wallB: "#94a3b8",
+        winGlass: "rgba(56,189,248,0.48)", glass: "rgba(56,189,248,0.28)", rail: "#334155",
+        bed: "#e2e8f0", headboard: "#334155", bedKids: "#38bdf8", pillow: "#ffffff",
+        woodDark: "#334155", wardrobe: "#475569", tableTop: "#1e293b",
+        sofa: "#334155", sofa2: "#0f766e", chair: "#475569",
+        ceramic: "#f8fafc", counter: "#334155", fridge: "#64748b",
+        rug: "#94a3b8", rug2: "#7dd3fc", tvScreen: "#0f172a", accentDecor: "#f59e0b",
+        lampGlow: "#fde047", marbleTop: "#f1f5f9", stove: "#09090b", pot: "#475569", plant: "#10b981"
+      }
+    };
+
+    function shade(hex, f) {
+      if (!hex || !hex.startsWith("#")) return hex;
+      const n = parseInt(hex.slice(1), 16);
+      const r = Math.min(255, Math.max(0, Math.round(((n >> 16) & 255) * f)));
+      const g = Math.min(255, Math.max(0, Math.round(((n >> 8) & 255) * f)));
+      const b = Math.min(255, Math.max(0, Math.round((n & 255) * f)));
+      return `rgb(${r},${g},${b})`;
+    }
+
+    function createViewer(canvasId, opts) {
+      const canvas = document.getElementById(canvasId);
+      const ctx = canvas.getContext("2d");
+      const st = {
+        yaw: -0.62, pitch: 0.65, zoom: 1.05, panX: 0, panZ: 0,
+        tYaw: -0.62, tPitch: 0.65, tZoom: 1.05, tPanX: 0, tPanZ: 0,
+        wallMode: "half", showFurn: true, showLabels: opts.labels,
+        spin: opts.spin, style: opts.style, warmLight: true, luxury: opts.luxury
+      };
+
+      let dragging = false, lx = 0, ly = 0;
+      canvas.addEventListener("pointerdown", e => {
+        dragging = true; lx = e.clientX; ly = e.clientY; st.spin = false;
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener("pointermove", e => {
+        if (!dragging) return;
+        st.tYaw -= (e.clientX - lx) * 0.008;
+        st.tPitch = Math.max(0.22, Math.min(1.5, st.tPitch + (e.clientY - ly) * 0.007));
+        lx = e.clientX; ly = e.clientY;
+      });
+      canvas.addEventListener("pointerup", () => { dragging = false; });
+      canvas.addEventListener("wheel", e => {
+        e.preventDefault();
+        st.tZoom = Math.max(0.65, Math.min(2.4, st.tZoom - e.deltaY * 0.001));
+      }, { passive: false });
+
+      function project(x, y, z, W, H, scale) {
+        const rx = x - CX - st.panX, rz = z - CZ - st.panZ;
+        const cy = Math.cos(st.yaw), sy = Math.sin(st.yaw);
+        const cp = Math.cos(st.pitch), sp = Math.sin(st.pitch);
+        const x1 = rx * cy - rz * sy;
+        const z1 = rx * sy + rz * cy;
+        const y2 = y * cp - z1 * sp;
+        const z2 = y * sp + z1 * cp;
+        const dist = 26;
+        const persp = dist / (dist - z2 * 0.45);
+        return { sx: W * 0.5 + x1 * scale * persp, sy: H * 0.54 - y2 * scale * persp, depth: z2 };
+      }
+
+      function addBox(polys, x1, y1, z1, x2, y2, z2, topC, sideAC, sideBC, strokeC) {
+        const pts = [
+          [x1,y1,z1],[x2,y1,z1],[x2,y1,z2],[x1,y1,z2],
+          [x1,y2,z1],[x2,y2,z1],[x2,y2,z2],[x1,y2,z2]
+        ];
+        const faces = [
+          { idx: [4,5,6,7], c: topC },
+          { idx: [0,1,5,4], c: sideAC },
+          { idx: [2,3,7,6], c: sideAC },
+          { idx: [1,2,6,5], c: sideBC },
+          { idx: [3,0,4,7], c: sideBC }
+        ];
+        for (const f of faces) polys.push({ verts: f.idx.map(i => pts[i]), c: f.c, stroke: strokeC });
+      }
+
+      function draw() {
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width > 10 && rect.height > 10) {
+          if (st.spin) st.tYaw += 0.004;
+          st.yaw += (st.tYaw - st.yaw) * 0.16;
+          st.pitch += (st.tPitch - st.pitch) * 0.16;
+          st.zoom += (st.tZoom - st.zoom) * 0.16;
+          st.panX += (st.tPanX - st.panX) * 0.16;
+          st.panZ += (st.tPanZ - st.panZ) * 0.16;
+
+          const dpr = window.devicePixelRatio || 1;
+          const cw = Math.round(rect.width * dpr), ch = Math.round(rect.height * dpr);
+          if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          const W = rect.width, H = rect.height;
+          const scale = Math.min(W, H) * 0.068 * st.zoom;
+          const pal = stylePalettes[st.style];
+          const isLight = document.body.classList.contains("light");
+
+          // Background gradient
+          const grad = ctx.createRadialGradient(W * 0.5, H * 0.45, 20, W * 0.5, H * 0.5, Math.max(W, H) * 0.7);
+          const bg = isLight ? pal.bgLight : pal.bgDark;
+          grad.addColorStop(0, st.luxury && st.warmLight && !isLight ? "#241d15" : bg);
+          grad.addColorStop(1, bg);
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, W, H);
+
+          const polys = [];
+          const glowMult = (st.luxury && st.warmLight) ? 1.08 : 0.94;
+
+          for (const fl of floors) {
+            const y = fl.y || 0;
+            polys.push({
+              verts: [[fl.x1,y,fl.z1],[fl.x2,y,fl.z1],[fl.x2,y,fl.z2],[fl.x1,y,fl.z2]],
+              c: shade(pal[fl.c], glowMult), stroke: "rgba(0,0,0,0.12)", isFloor: true
+            });
+          }
+
+          const wH = st.wallMode === "full" ? 2.65 : (st.wallMode === "half" ? 1.48 : 0.35);
+          for (const seg of wallSegments) {
+            const ht = seg.t / 2;
+            const x1 = Math.min(seg.x1, seg.x2) - (seg.x1 === seg.x2 ? ht : 0);
+            const x2 = Math.max(seg.x1, seg.x2) + (seg.x1 === seg.x2 ? ht : 0);
+            const z1 = Math.min(seg.z1, seg.z2) - (seg.z1 === seg.z2 ? ht : 0);
+            const z2 = Math.max(seg.z1, seg.z2) + (seg.z1 === seg.z2 ? ht : 0);
+            if (seg.k === "wall") {
+              addBox(polys, x1, 0, z1, x2, wH, z2, pal.wallTop, shade(pal.wallA, glowMult), shade(pal.wallB, glowMult), "rgba(0,0,0,0.14)");
+            } else if (seg.k === "window") {
+              const sill = Math.min(0.85, wH);
+              addBox(polys, x1, 0, z1, x2, sill, z2, pal.wallTop, pal.wallA, pal.wallB, "rgba(0,0,0,0.1)");
+              if (wH > sill) addBox(polys, x1, sill, z1, x2, Math.min(wH, 2.15), z2, pal.winGlass, pal.winGlass, pal.winGlass, "rgba(56,189,248,0.65)");
+            } else if (seg.k === "railing") {
+              addBox(polys, x1, 0, z1, x2, Math.min(0.95, wH + 0.3), z2, pal.rail, pal.glass, pal.glass, "rgba(148,163,184,0.45)");
+            } else if (seg.k === "glass") {
+              addBox(polys, x1, 0, z1, x2, Math.min(1.85, wH + 0.15), z2, pal.glass, pal.glass, pal.glass, "rgba(56,189,248,0.55)");
+            }
+          }
+
+          if (st.showFurn) {
+            const list = st.luxury ? baseFurniture.concat(luxuryExtras) : baseFurniture;
+            for (const f of list) {
+              const base = pal[f.c] || "#94a3b8";
+              addBox(polys, f.x, f.y, f.z, f.x + f.w, f.y + f.h, f.z + f.d,
+                shade(base, 1.12), shade(base, 0.92), shade(base, 0.78), "rgba(0,0,0,0.14)");
+            }
+          }
+
+          const projected = polys.map(p => {
+            const pv = p.verts.map(v => project(v[0], v[1], v[2], W, H, scale));
+            const avg = pv.reduce((s, q) => s + q.depth, 0) / pv.length;
+            return { pv, c: p.c, stroke: p.stroke, depth: avg + (p.isFloor ? -100 : 0) };
+          });
+          projected.sort((a, b) => a.depth - b.depth);
+
+          for (const item of projected) {
+            ctx.beginPath();
+            ctx.moveTo(item.pv[0].sx, item.pv[0].sy);
+            for (let i = 1; i < item.pv.length; i++) ctx.lineTo(item.pv[i].sx, item.pv[i].sy);
+            ctx.closePath();
+            ctx.fillStyle = item.c;
+            ctx.fill();
+            if (item.stroke) { ctx.strokeStyle = item.stroke; ctx.lineWidth = 0.7; ctx.stroke(); }
+          }
+
+          if (st.showLabels) {
+            ctx.font = "600 11.5px system-ui, sans-serif";
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            for (const l of labels3d) {
+              const p = project(l.x, 0.35, l.z, W, H, scale);
+              const tw = ctx.measureText(l.t).width + 12;
+              ctx.fillStyle = isLight ? "rgba(255,255,255,0.88)" : "rgba(15,23,42,0.84)";
+              ctx.beginPath(); ctx.roundRect(p.sx - tw / 2, p.sy - 10, tw, 20, 5); ctx.fill();
+              ctx.fillStyle = isLight ? "#0f172a" : "#f8fafc";
+              ctx.fillText(l.t, p.sx, p.sy + 0.5);
+            }
+          }
+        }
+        requestAnimationFrame(draw);
+      }
+      requestAnimationFrame(draw);
+      return st;
+    }
+
+    const camPresets = {
+      iso:    { yaw: -0.62, pitch: 0.65, zoom: 1.05, panX: 0,    panZ: 0 },
+      master: { yaw: -0.42, pitch: 0.58, zoom: 1.58, panX: 0.4,  panZ: -3.2 },
+      living: { yaw: 0.55,  pitch: 0.56, zoom: 1.48, panX: 1.2,  panZ: 0.2 },
+      wet:    { yaw: -2.45, pitch: 0.62, zoom: 1.52, panX: 1.5,  panZ: 3.5 },
+      kids:   { yaw: 0.95,  pitch: 0.60, zoom: 1.48, panX: -3.4, panZ: -0.6 },
+      top:    { yaw: 0.0,   pitch: 1.46, zoom: 1.05, panX: 0,    panZ: 0 }
+    };
+
+    const archSt = createViewer("canvas-arch", { style: "arch", luxury: false, labels: true, spin: false });
+    const finSt  = createViewer("canvas-fin",  { style: "warm", luxury: true,  labels: false, spin: true });
+
+    function bindCams(containerId, st) {
+      document.querySelectorAll(`#${containerId} button`).forEach(btn => {
+        btn.onclick = () => {
+          const p = camPresets[btn.dataset.cam]; if (!p) return;
+          st.spin = false;
+          st.tYaw = p.yaw; st.tPitch = p.pitch; st.tZoom = p.zoom; st.tPanX = p.panX; st.tPanZ = p.panZ;
+          document.querySelectorAll(`#${containerId} button`).forEach(b => b.dataset.on = String(b === btn));
+        };
+      });
+    }
+    bindCams("arch-cams", archSt);
+    bindCams("fin-cams", finSt);
+
+    document.getElementById("arch-zin").onclick = () => archSt.tZoom = Math.min(2.4, archSt.tZoom + 0.2);
+    document.getElementById("arch-zout").onclick = () => archSt.tZoom = Math.max(0.65, archSt.tZoom - 0.2);
+    document.getElementById("fin-zin").onclick = () => finSt.tZoom = Math.min(2.4, finSt.tZoom + 0.2);
+    document.getElementById("fin-zout").onclick = () => finSt.tZoom = Math.max(0.65, finSt.tZoom - 0.2);
+
+    function cycleWalls(btn, st) {
+      btn.onclick = () => {
+        if (st.wallMode === "half") { st.wallMode = "full"; btn.textContent = "حوائط كاملة"; }
+        else if (st.wallMode === "full") { st.wallMode = "low"; btn.textContent = "حوائط منخفضة"; }
+        else { st.wallMode = "half"; btn.textContent = "حوائط نصفية"; }
+        btn.dataset.on = String(st.wallMode !== "low");
+      };
+    }
+    cycleWalls(document.getElementById("m3d-walls"), archSt);
+    cycleWalls(document.getElementById("fin-walls"), finSt);
+
+    document.getElementById("m3d-furn").onclick = e => { archSt.showFurn = !archSt.showFurn; e.target.dataset.on = String(archSt.showFurn); };
+    document.getElementById("m3d-labels").onclick = e => { archSt.showLabels = !archSt.showLabels; e.target.dataset.on = String(archSt.showLabels); };
+    document.getElementById("m3d-spin").onclick = e => { archSt.spin = !archSt.spin; e.target.dataset.on = String(archSt.spin); };
+
+    document.getElementById("fin-light").onclick = e => { finSt.warmLight = !finSt.warmLight; e.target.dataset.on = String(finSt.warmLight); };
+    document.getElementById("fin-labels").onclick = e => { finSt.showLabels = !finSt.showLabels; e.target.dataset.on = String(finSt.showLabels); };
+    document.getElementById("fin-spin").onclick = e => { finSt.spin = !finSt.spin; e.target.dataset.on = String(finSt.spin); };
+
+    document.querySelectorAll(".style-btn").forEach(btn => {
+      btn.onclick = () => {
+        finSt.style = btn.dataset.style;
+        document.querySelectorAll(".style-btn").forEach(b => b.dataset.on = String(b === btn));
+      };
+    });
+  </script>
+</body>
+</html>
