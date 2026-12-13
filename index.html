@@ -162,7 +162,8 @@
     <div class="tabs">
       <button class="tab-btn active" data-tab="t2d">📐 1. المخطط الهندسي 2D</button>
       <button class="tab-btn" data-tab="t3d">🧱 2. المجسم المعماري 3D</button>
-      <button class="tab-btn luxury" data-tab="tfinish">✨ 3. التشطيب الكامل 100%</button>
+      <button class="tab-btn luxury" data-tab="tfinish">✨ 3. التشطيب التفاعلي 3D</button>
+      <button class="tab-btn luxury" data-tab="trender">📸 4. ريندر 3D واقعي متشطب</button>
     </div>
     <button id="theme-toggle" class="theme-btn">☀️ وضع نهاري</button>
   </header>
@@ -440,6 +441,23 @@
             <button id="fin-zin" class="ctrl-btn">+</button>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: PHOTOREALISTIC 3D FINISHED RENDER ==================== -->
+    <section id="panel-trender" class="panel">
+      <div class="toolbar">
+        <span class="muted">ريندر 3D واقعي بالتشطيب الكامل (مودرن دافئ — رخام، باركيه هيرينجبون، إضاءة LED مخفية، شاور زجاج)</span>
+        <div class="btn-group">
+          <button id="ren-zout" class="ctrl-btn">تصغير −</button>
+          <button id="ren-zrst" class="ctrl-btn">100%</button>
+          <button id="ren-zin" class="ctrl-btn">تكبير +</button>
+          <a href="render_3d_finished.jpg" download="apartment-3d-finished.jpg" class="ctrl-btn gold" style="text-decoration:none;" data-on="true">⬇️ تحميل الصورة HD</a>
+        </div>
+      </div>
+      <div class="card" style="overflow:auto;display:flex;justify-content:center;align-items:center;padding:12px;max-height:76vh;">
+        <img id="render-img" src="render_3d_finished.jpg" alt="ريندر 3D واقعي متشطب للشقة"
+             style="max-width:100%;max-height:72vh;border-radius:10px;transition:transform 0.2s ease;transform-origin:center center;box-shadow:0 12px 36px rgba(0,0,0,0.45);" />
       </div>
     </section>
   </main>
@@ -942,6 +960,19 @@
         document.querySelectorAll(".style-btn").forEach(b => b.dataset.on = String(b === btn));
       };
     });
+
+    // Render Tab Zoom Controls
+    let renZoom = 1;
+    const renImg = document.getElementById("render-img");
+    const renRst = document.getElementById("ren-zrst");
+    function setRenZoom(z) {
+      renZoom = Math.max(0.8, Math.min(2.6, z));
+      renImg.style.transform = `scale(${renZoom})`;
+      renRst.textContent = Math.round(renZoom * 100) + "%";
+    }
+    document.getElementById("ren-zin").onclick = () => setRenZoom(renZoom + 0.25);
+    document.getElementById("ren-zout").onclick = () => setRenZoom(renZoom - 0.25);
+    renRst.onclick = () => setRenZoom(1);
   </script>
 </body>
 </html>
