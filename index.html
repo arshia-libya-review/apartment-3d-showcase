@@ -171,12 +171,12 @@
   <main>
     <!-- Summary Bar -->
     <div class="stats-bar">
+      <div class="stat-card"><div class="k">الأرضيات (الشقة بالكامل)</div><div class="v">بورسلين أبيض كرارا</div></div>
+      <div class="stat-card"><div class="k">دهان الحوائط (جوتن)</div><div class="v">فانيليا لاتيه 1519</div></div>
+      <div class="stat-card"><div class="k">دهان الأبواب (جوتن)</div><div class="v">بريز 0552</div></div>
       <div class="stat-card"><div class="k">غرفة النوم (مستطيلة)</div><div class="v">6 × 4 م (24 م²)</div></div>
       <div class="stat-card"><div class="k">الصالة</div><div class="v">7 × 4 م (28 م²)</div></div>
-      <div class="stat-card"><div class="k">غرفة 2 (أطفال)</div><div class="v">3 × 4 م (12 م²)</div></div>
-      <div class="stat-card"><div class="k">غرفة 3 (مكتب/ضيوف)</div><div class="v">3 × 3 م (9 م²)</div></div>
-      <div class="stat-card"><div class="k">المطبخ + بلكونة L</div><div class="v">4 × 3 م (12 م²)</div></div>
-      <div class="stat-card"><div class="k">الحمام (شامل الشاور)</div><div class="v">2 × 3 م (6 م²)</div></div>
+      <div class="stat-card"><div class="k">الأطفال / المكتبة / المطبخ / الحمام</div><div class="v">12 • 9 • 12 • 6 م²</div></div>
     </div>
 
     <!-- ==================== TAB 1: 2D FLOOR PLAN ==================== -->
@@ -229,14 +229,18 @@
             </g>
 
             <g id="layer-furniture" stroke="var(--muted)" stroke-width="1" fill="none" opacity="0.78">
-              <!-- Master -->
-              <rect x="272" y="50" width="88" height="92" rx="4" />
-              <rect x="280" y="56" width="32" height="16" rx="2" />
-              <rect x="320" y="56" width="32" height="16" rx="2" />
-              <rect x="248" y="52" width="18" height="18" rx="2" />
-              <rect x="366" y="52" width="18" height="18" rx="2" />
-              <rect x="194" y="184" width="110" height="24" rx="2" />
-              <rect x="392" y="158" width="46" height="48" rx="2" />
+              <!-- Master (Bed lengthwise on East wall + balcony door at South-East corner next to الصالة!) -->
+              <rect x="354" y="62" width="90" height="82" rx="4" />
+              <rect x="424" y="68" width="14" height="30" rx="2" />
+              <rect x="424" y="108" width="14" height="30" rx="2" />
+              <rect x="424" y="44" width="18" height="16" rx="2" />
+              <rect x="424" y="148" width="18" height="16" rx="2" />
+              <!-- Upholstered Bench at foot of bed -->
+              <rect x="330" y="72" width="16" height="62" rx="3" />
+              <!-- 4-panel Bronze Mirror Wardrobe on West wall -->
+              <rect x="190" y="48" width="26" height="118" rx="2" />
+              <!-- LED Vanity Dresser on North-West -->
+              <rect x="242" y="46" width="66" height="22" rx="2" />
               <!-- Kids -->
               <rect x="60" y="52" width="42" height="78" rx="3" />
               <rect x="65" y="56" width="32" height="14" rx="2" />
@@ -263,13 +267,20 @@
               <line x1="290" y1="482" x2="290" y2="538" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="4 2" />
               <line x1="246" y1="482" x2="290" y2="482" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="4 2" />
               <circle cx="268" cy="510" r="6" />
-              <!-- Kitchen -->
-              <path d="M 340 426 H 364 V 532 H 504 V 506 H 364" />
-              <path d="M 378 388 H 504 V 414 H 378 Z" />
-              <rect x="344" y="468" width="18" height="32" rx="2" />
-              <circle cx="434" cy="401" r="5" />
-              <circle cx="450" cy="401" r="5" />
-              <rect x="468" y="466" width="34" height="32" rx="2" />
+              <!-- Kitchen (Open American Bar + Stove under South window + Sink & Alumetal on Bath wall!) -->
+              <!-- Open Bar counter separating Kitchen & Living + 2 stools each side -->
+              <rect x="382" y="376" width="108" height="16" rx="2" stroke="var(--accent)" stroke-width="1.4" />
+              <circle cx="406" cy="367" r="6" /><circle cx="464" cy="367" r="6" />
+              <circle cx="406" cy="401" r="6" /><circle cx="464" cy="401" r="6" />
+              <!-- Sink & Alumetal counter along Bath wall (West wall x:334..364) -->
+              <rect x="338" y="422" width="26" height="112" rx="2" />
+              <rect x="342" y="462" width="18" height="32" rx="2" />
+              <!-- Stove under South window -->
+              <rect x="404" y="508" width="38" height="26" rx="2" />
+              <circle cx="415" cy="516" r="4" /><circle cx="431" cy="516" r="4" />
+              <circle cx="415" cy="526" r="4" /><circle cx="431" cy="526" r="4" />
+              <!-- Fridge on East corner -->
+              <rect x="472" y="492" width="32" height="38" rx="2" />
             </g>
 
             <g id="layer-walls" stroke="var(--text)" stroke-linecap="square" fill="none">
@@ -281,7 +292,9 @@
               <line x1="184" y1="40" x2="184" y2="436" stroke-width="3" />
               <line x1="184" y1="216" x2="448" y2="216" stroke-width="3" />
               <line x1="52" y1="250" x2="184" y2="250" stroke-width="3" />
-              <line x1="246" y1="382" x2="510" y2="382" stroke-width="3" />
+              <!-- Flush horizontal wall for الطرقة (solid) + OPEN Kitchen wall to الصالة (only short stub + bar!) -->
+              <line x1="246" y1="382" x2="348" y2="382" stroke-width="3" />
+              <line x1="490" y1="382" x2="510" y2="382" stroke-width="3" />
               <line x1="246" y1="382" x2="246" y2="538" stroke-width="3" />
               <line x1="246" y1="422" x2="334" y2="422" stroke-width="2.5" />
               <line x1="334" y1="382" x2="334" y2="538" stroke-width="3" />
@@ -320,7 +333,8 @@
               <line x1="184" y1="218" x2="184" y2="248" stroke="var(--surface)" stroke-width="4" />
               <path d="M 184 218 L 154 218 A 30 30 0 0 0 184 248" fill="none" stroke="var(--muted)" stroke-width="1.5" />
 
-              <line x1="448" y1="110" x2="448" y2="146" stroke="var(--surface)" stroke-width="4" />
+              <!-- Balcony door moved to South-East corner next to الصالة -->
+              <line x1="448" y1="176" x2="448" y2="210" stroke="var(--surface)" stroke-width="4" />
               <line x1="184" y1="364" x2="184" y2="396" stroke="var(--surface)" stroke-width="4" />
               <path d="M 184 364 L 152 364 A 32 32 0 0 0 184 396" fill="none" stroke="var(--muted)" stroke-width="1.4" />
             </g>
@@ -415,9 +429,9 @@
       <div class="toolbar">
         <div class="btn-group">
           <span class="muted" style="margin-left:4px;">ستايل التشطيب:</span>
-          <button class="ctrl-btn gold style-btn" data-style="warm" data-on="true">✨ مودرن دافئ</button>
+          <button class="ctrl-btn gold style-btn" data-style="custom" data-on="true">⭐ تشطيبك الحقيقي (فانيليا لاتيه + بريز + كرارا)</button>
+          <button class="ctrl-btn gold style-btn" data-style="warm" data-on="false">✨ مودرن دافئ</button>
           <button class="ctrl-btn gold style-btn" data-style="classic" data-on="false">🏛️ نيو كلاسيك</button>
-          <button class="ctrl-btn gold style-btn" data-style="urban" data-on="false">🖤 رمادي عصري</button>
         </div>
         <div class="btn-group">
           <button id="fin-light" class="ctrl-btn gold" data-on="true">💡 إضاءة دافئة</button>
@@ -562,8 +576,9 @@
       { x1: 10.8, z1: 5.1, x2: 10.8, z2: 6.7, t: 0.18, k: "window" },
       { x1: 10.8, z1: 6.7, x2: 10.8, z2: 7.8, t: 0.18, k: "wall" },
       { x1: 10.4, z1: 7.8, x2: 10.8, z2: 7.8, t: 0.18, k: "wall" },
-      { x1: 9.0, z1: 0, x2: 9.0, z2: 1.6, t: 0.16, k: "wall" },
-      { x1: 9.0, z1: 2.4, x2: 9.0, z2: 4.0, t: 0.16, k: "wall" },
+      // East wall of غرفة النوم (balcony door moved to South-East corner 3.05..3.9 next to الصالة!)
+      { x1: 9.0, z1: 0, x2: 9.0, z2: 3.05, t: 0.16, k: "wall" },
+      { x1: 9.0, z1: 3.9, x2: 9.0, z2: 4.0, t: 0.16, k: "wall" },
       { x1: 9.0, z1: 4.0, x2: 10.8, z2: 4.0, t: 0.16, k: "wall" },
       { x1: 3.0, z1: 0, x2: 3.0, z2: 4.05, t: 0.14, k: "wall" },
       { x1: 3.0, z1: 4.75, x2: 3.0, z2: 7.3, t: 0.14, k: "wall" },
@@ -571,8 +586,10 @@
       { x1: 0, z1: 4.8, x2: 3.0, z2: 4.8, t: 0.14, k: "wall" },
       { x1: 3.0, z1: 4.0, x2: 3.3, z2: 4.0, t: 0.14, k: "wall" },
       { x1: 4.15, z1: 4.0, x2: 9.0, z2: 4.0, t: 0.14, k: "wall" },
+      // الطرقة north wall (solid with door) + OPEN American Kitchen wall (open passage 6.4..7.4 + bar 7.4..9.9 + short stub 9.9..10.4)
       { x1: 4.4, z1: 7.8, x2: 4.85, z2: 7.8, t: 0.14, k: "wall" },
-      { x1: 5.65, z1: 7.8, x2: 10.4, z2: 7.8, t: 0.14, k: "wall" },
+      { x1: 5.65, z1: 7.8, x2: 6.4, z2: 7.8, t: 0.14, k: "wall" },
+      { x1: 9.95, z1: 7.8, x2: 10.4, z2: 7.8, t: 0.14, k: "wall" },
       { x1: 4.4, z1: 8.7, x2: 4.75, z2: 8.7, t: 0.12, k: "wall" },
       { x1: 5.45, z1: 8.7, x2: 6.4, z2: 8.7, t: 0.12, k: "wall" },
       { x1: 6.4, z1: 8.7, x2: 6.4, z2: 11.3, t: 0.14, k: "wall" },
@@ -588,80 +605,100 @@
     ];
 
     const baseFurniture = [
-      // Master 6x4
-      { x: 5.0, z: 0.28, w: 2.0, d: 2.1, y: 0, h: 0.5, c: "bed" },
-      { x: 5.0, z: 0.2,  w: 2.0, d: 0.14, y: 0, h: 1.15, c: "headboard" },
-      { x: 5.18, z: 0.4, w: 0.75, d: 0.44, y: 0.5, h: 0.15, c: "pillow" },
-      { x: 6.07, z: 0.4, w: 0.75, d: 0.44, y: 0.5, h: 0.15, c: "pillow" },
-      { x: 4.42, z: 0.3, w: 0.46, d: 0.46, y: 0, h: 0.48, c: "woodDark" },
-      { x: 7.12, z: 0.3, w: 0.46, d: 0.46, y: 0, h: 0.48, c: "woodDark" },
-      { x: 3.2,  z: 3.25, w: 2.6, d: 0.6, y: 0, h: 1.75, c: "wardrobe" },
-      { x: 7.55, z: 2.95, w: 1.2, d: 0.5, y: 0, h: 0.85, c: "woodDark" },
-      // Kids
-      { x: 0.25, z: 0.25, w: 1.0, d: 1.9, y: 0, h: 0.46, c: "bedKids" },
-      { x: 0.35, z: 0.35, w: 0.8, d: 0.35, y: 0.46, h: 0.12, c: "pillow" },
-      { x: 1.8,  z: 0.25, w: 1.0, d: 1.9, y: 0, h: 0.46, c: "bedKids" },
-      { x: 1.9,  z: 0.35, w: 0.8, d: 0.35, y: 0.46, h: 0.12, c: "pillow" },
-      { x: 0.25, z: 4.08, w: 1.75, d: 0.55, y: 0, h: 1.65, c: "wardrobe" },
-      // Office
-      { x: 0.25, z: 5.05, w: 1.55, d: 0.68, y: 0, h: 0.75, c: "woodDark" },
-      { x: 0.8,  z: 5.85, w: 0.46, d: 0.46, y: 0, h: 0.46, c: "sofa" },
-      { x: 0.25, z: 7.82, w: 2.05, d: 0.96, y: 0, h: 0.48, c: "sofa2" },
-      { x: 0.25, z: 8.6,  w: 2.05, d: 0.18, y: 0.48, h: 0.38, c: "sofa2" },
-      // Living
+      // Master 6x4 (Bed lengthwise against East wall + Bench + Wardrobe opposite on West wall + Vanity!)
+      { x: 6.75, z: 0.72, w: 2.05, d: 1.88, y: 0, h: 0.5, c: "bed" },
+      { x: 8.75, z: 0.58, w: 0.16, d: 2.16, y: 0, h: 1.22, c: "headboard" },
+      { x: 8.22, z: 0.88, w: 0.44, d: 0.72, y: 0.5, h: 0.15, c: "pillow" },
+      { x: 8.22, z: 1.72, w: 0.44, d: 0.72, y: 0.5, h: 0.15, c: "pillow" },
+      { x: 8.35, z: 0.16, w: 0.48, d: 0.46, y: 0, h: 0.5, c: "creamFurn" },
+      { x: 8.35, z: 2.66, w: 0.48, d: 0.46, y: 0, h: 0.5, c: "creamFurn" },
+      // Storage bench (بانكيت) at foot of bed
+      { x: 6.18, z: 0.96, w: 0.44, d: 1.4, y: 0, h: 0.46, c: "creamFurn" },
+      { x: 6.18, z: 0.96, w: 0.44, d: 1.4, y: 0.46, h: 0.08, c: "headboard" },
+      // 4-panel Bronze Mirror Sliding Wardrobe directly opposite the bed (West wall!)
+      { x: 3.14, z: 0.28, w: 0.62, d: 2.75, y: 0, h: 1.9, c: "bronzeMirror" },
+      // LED Vanity Dresser + Pouf on North wall
+      { x: 4.35, z: 0.18, w: 1.45, d: 0.48, y: 0, h: 0.82, c: "creamFurn" },
+      { x: 4.88, z: 0.78, w: 0.42, d: 0.42, y: 0, h: 0.44, c: "headboard" },
+
+      // Room 2 (Kids): 2 Dark Walnut beds with cream headboards + middle nightstand + wardrobe + dresser
+      { x: 0.25, z: 0.25, w: 1.0, d: 1.9, y: 0, h: 0.46, c: "woodDark" },
+      { x: 0.25, z: 0.22, w: 1.0, d: 0.1, y: 0.46, h: 0.52, c: "creamFurn" },
+      { x: 0.35, z: 0.38, w: 0.8, d: 0.35, y: 0.46, h: 0.12, c: "pillow" },
+      { x: 1.8,  z: 0.25, w: 1.0, d: 1.9, y: 0, h: 0.46, c: "woodDark" },
+      { x: 1.8,  z: 0.22, w: 1.0, d: 0.1, y: 0.46, h: 0.52, c: "creamFurn" },
+      { x: 1.9,  z: 0.38, w: 0.8, d: 0.35, y: 0.46, h: 0.12, c: "pillow" },
+      { x: 1.32, z: 0.28, w: 0.4, d: 0.4, y: 0, h: 0.44, c: "creamFurn" },
+      { x: 0.25, z: 4.08, w: 1.8, d: 0.58, y: 0, h: 1.75, c: "wardrobe" },
+
+      // Room 3 (Library): Full-wall light natural oak bookcase + reading armchair
+      { x: 0.22, z: 4.96, w: 2.55, d: 0.42, y: 0, h: 1.95, c: "oakLight" },
+      { x: 0.55, z: 6.9,  w: 0.85, d: 0.85, y: 0, h: 0.46, c: "creamFurn" },
+      { x: 0.55, z: 7.58, w: 0.85, d: 0.16, y: 0.46, h: 0.42, c: "oakLight" },
+
+      // Living (Beige L-sofa + nested round coffee tables + dining table)
       { x: 8.05, z: 4.25, w: 2.5, d: 0.88, y: 0, h: 0.45, c: "sofa" },
       { x: 8.05, z: 4.25, w: 2.5, d: 0.2, y: 0.45, h: 0.38, c: "sofa" },
       { x: 9.67, z: 5.13, w: 0.88, d: 1.55, y: 0, h: 0.45, c: "sofa" },
       { x: 10.35, z: 5.13, w: 0.2, d: 1.55, y: 0.45, h: 0.38, c: "sofa" },
-      { x: 8.35, z: 5.45, w: 1.0, d: 0.62, y: 0, h: 0.38, c: "tableTop" },
-      { x: 7.9,  z: 7.25, w: 2.2, d: 0.42, y: 0, h: 0.52, c: "woodDark" },
+      { x: 8.35, z: 5.45, w: 0.92, d: 0.92, y: 0, h: 0.38, c: "marbleTop" },
+      { x: 7.9,  z: 5.95, w: 0.62, d: 0.62, y: 0, h: 0.30, c: "marbleTop" },
       // Dining
       { x: 4.6,  z: 5.1,  w: 1.75, d: 0.96, y: 0, h: 0.74, c: "tableTop" },
       { x: 4.82, z: 4.74, w: 0.42, d: 0.32, y: 0, h: 0.46, c: "chair" },
       { x: 5.65, z: 4.74, w: 0.42, d: 0.32, y: 0, h: 0.46, c: "chair" },
       { x: 4.82, z: 6.12, w: 0.42, d: 0.32, y: 0, h: 0.46, c: "chair" },
       { x: 5.65, z: 6.12, w: 0.42, d: 0.32, y: 0, h: 0.46, c: "chair" },
+
       // Bath
       { x: 5.75, z: 9.0,  w: 0.55, d: 0.92, y: 0, h: 0.82, c: "ceramic" },
       { x: 5.75, z: 10.25, w: 0.55, d: 0.46, y: 0, h: 0.45, c: "ceramic" },
-      // Kitchen
-      { x: 7.2,  z: 7.95, w: 3.0, d: 0.62, y: 0, h: 0.88, c: "counter" },
-      { x: 6.55, z: 8.8,  w: 0.62, d: 2.35, y: 0, h: 0.88, c: "counter" },
+
+      // Kitchen (Open Bar + 2 stools each side + Sink/Alumetal on Bath wall + Stove under South window!)
+      // Breakfast bar separating Kitchen & Living
+      { x: 7.45, z: 7.58, w: 2.45, d: 0.58, y: 0, h: 0.92, c: "counter" },
+      { x: 7.45, z: 7.56, w: 2.45, d: 0.62, y: 0.92, h: 0.06, c: "marbleTop" },
+      // 2 stools on Living side + 2 stools on Kitchen side
+      { x: 7.9,  z: 7.12, w: 0.36, d: 0.36, y: 0, h: 0.62, c: "chair" },
+      { x: 9.05, z: 7.12, w: 0.36, d: 0.36, y: 0, h: 0.62, c: "chair" },
+      { x: 7.9,  z: 8.26, w: 0.36, d: 0.36, y: 0, h: 0.62, c: "chair" },
+      { x: 9.05, z: 8.26, w: 0.36, d: 0.36, y: 0, h: 0.62, c: "chair" },
+      // Sink & Alumetal Cabinets on Bath wall (West wall x: 6.55)
+      { x: 6.54, z: 8.75, w: 0.64, d: 2.4, y: 0, h: 0.88, c: "counter" },
+      { x: 6.54, z: 8.75, w: 0.66, d: 2.4, y: 0.88, h: 0.06, c: "marbleTop" },
+      // Stove ONLY under South window (z: 10.55)
+      { x: 7.95, z: 10.55, w: 0.92, d: 0.65, y: 0, h: 0.88, c: "fridge" },
+      { x: 8.0,  z: 10.6,  w: 0.82, d: 0.55, y: 0.88, h: 0.05, c: "stove" },
+      // Fridge on East-South corner
       { x: 9.55, z: 10.25, w: 0.72, d: 0.72, y: 0, h: 1.72, c: "fridge" }
     ];
 
-    // Extra 100% Finished Luxury Details (rugs, TV glow, lamps, plants, cushions, upper cabinets, backlit mirror!)
+    // Extra 100% Finished Luxury Details (rugs, LED strips, lamps, plants, cushions, backlit mirrors!)
     const luxuryExtras = [
-      // Rugs (thin boxes on floor)
+      // Rugs (thin boxes on white Carrara floor)
       { x: 7.9, z: 4.95, w: 2.1, d: 1.9, y: 0.01, h: 0.03, c: "rug" },
-      { x: 4.5, z: 1.3,  w: 3.0, d: 1.6, y: 0.01, h: 0.03, c: "rug" },
+      { x: 6.2, z: 0.65, w: 2.5, d: 2.1, y: 0.01, h: 0.03, c: "rug" },
       { x: 0.7, z: 2.4,  w: 1.6, d: 1.2, y: 0.01, h: 0.03, c: "rug2" },
-      // Glowing TV Screen on living console
-      { x: 8.25, z: 7.45, w: 1.5, d: 0.08, y: 0.65, h: 0.82, c: "tvScreen" },
-      // Accent throw blanket on Master bed
-      { x: 5.02, z: 1.65, w: 1.96, d: 0.65, y: 0.5, h: 0.05, c: "accentDecor" },
-      // Nightstand Warm Lamps
-      { x: 4.55, z: 0.42, w: 0.22, d: 0.22, y: 0.48, h: 0.34, c: "lampGlow" },
-      { x: 7.22, z: 0.42, w: 0.22, d: 0.22, y: 0.48, h: 0.34, c: "lampGlow" },
-      // Sofa Accent Cushions
+      // Master Bed vertical warm LED strips on headboard + nightstand lamps + vanity LED mirror
+      { x: 8.73, z: 0.68, w: 0.05, d: 0.08, y: 0.45, h: 0.75, c: "lampGlow" },
+      { x: 8.73, z: 2.58, w: 0.05, d: 0.08, y: 0.45, h: 0.75, c: "lampGlow" },
+      { x: 8.5,  z: 0.3,  w: 0.2,  d: 0.2,  y: 0.5,  h: 0.32, c: "lampGlow" },
+      { x: 8.5,  z: 2.78, w: 0.2,  d: 0.2,  y: 0.5,  h: 0.32, c: "lampGlow" },
+      { x: 4.6,  z: 0.22, w: 0.95, d: 0.06, y: 0.92, h: 0.68, c: "lampGlow" },
+      // Library full-wall warm LED shelf glow
+      { x: 0.28, z: 5.34, w: 2.42, d: 0.06, y: 1.45, h: 0.08, c: "lampGlow" },
+      { x: 0.28, z: 5.34, w: 2.42, d: 0.06, y: 0.95, h: 0.08, c: "lampGlow" },
+      // Sofa Terracotta & Grey Accent Cushions
       { x: 8.35, z: 4.48, w: 0.32, d: 0.22, y: 0.45, h: 0.26, c: "accentDecor" },
       { x: 9.25, z: 4.48, w: 0.32, d: 0.22, y: 0.45, h: 0.26, c: "accentDecor" },
       { x: 10.05, z: 5.65, w: 0.22, d: 0.32, y: 0.45, h: 0.26, c: "accentDecor" },
-      // Office monitor
-      { x: 0.65, z: 5.18, w: 0.65, d: 0.08, y: 0.75, h: 0.4, c: "tvScreen" },
       // Bathroom LED backlit mirror
       { x: 6.26, z: 9.1,  w: 0.06, d: 0.72, y: 1.0, h: 0.65, c: "lampGlow" },
-      // Kitchen marble countertop slab + stove top
-      { x: 7.2,  z: 7.95, w: 3.0, d: 0.64, y: 0.88, h: 0.06, c: "marbleTop" },
-      { x: 6.55, z: 8.8,  w: 0.64, d: 2.35, y: 0.88, h: 0.06, c: "marbleTop" },
-      { x: 8.35, z: 8.05, w: 0.75, d: 0.48, y: 0.94, h: 0.04, c: "stove" },
       // Potted Plants (Balconies, Living Room, Porch)
       { x: 9.8,  z: 0.35, w: 0.42, d: 0.42, y: 0, h: 0.35, c: "pot" },
       { x: 9.75, z: 0.3,  w: 0.52, d: 0.52, y: 0.35, h: 0.65, c: "plant" },
       { x: 9.8,  z: 3.25, w: 0.42, d: 0.42, y: 0, h: 0.35, c: "pot" },
       { x: 9.75, z: 3.2,  w: 0.52, d: 0.52, y: 0.35, h: 0.55, c: "plant" },
-      { x: 10.15, z: 7.2, w: 0.38, d: 0.38, y: 0, h: 0.32, c: "pot" },
-      { x: 10.1, z: 7.15, w: 0.48, d: 0.48, y: 0.32, h: 0.78, c: "plant" },
       { x: 0.3,  z: 9.25, w: 0.45, d: 0.45, y: 0, h: 0.38, c: "pot" },
       { x: 0.25, z: 9.2,  w: 0.55, d: 0.55, y: 0.38, h: 0.68, c: "plant" },
       // Balcony lounge chairs
@@ -682,6 +719,22 @@
     ];
 
     const stylePalettes = {
+      custom: {
+        // User's REAL Finishing Palette: White Carrara Porcelain EVERYWHERE + Jotun Vanilla Latte 1519 Walls + Breeze 0552 Doors!
+        bgDark: "#141416", bgLight: "#f4f2ee",
+        wood1: "#eff1f3", wood2: "#eff1f3", wood3: "#eff1f3",
+        marble: "#f2f4f6", porch: "#d4cec5", balcony: "#dfd9d0",
+        tileHall: "#eef0f2", tileBath: "#e8eef2", showerFloor: "#d2e3eb", tileKitchen: "#eff1f3",
+        wallTop: "#f3ede4", wallA: "#e4dbce", wallB: "#d2c7b7",
+        winGlass: "rgba(125,211,252,0.45)", glass: "rgba(125,211,252,0.28)", rail: "#94a3b8",
+        bed: "#ede6dc", headboard: "#8f8379", creamFurn: "#f4efe8", bronzeMirror: "#7a6350",
+        oakLight: "#d2b48c", bedKids: "#6d4c33", pillow: "#ffffff",
+        woodDark: "#6d4c33", wardrobe: "#7d5b40", tableTop: "#b89f82",
+        sofa: "#c7bdb0", sofa2: "#b8aea1", chair: "#b0a496",
+        ceramic: "#ffffff", counter: "#c9beb0", fridge: "#94a3b8",
+        rug: "#d8cfc2", rug2: "#dfd7cc", tvScreen: "#1e293b", accentDecor: "#b45309",
+        lampGlow: "#fde047", marbleTop: "#ffffff", stove: "#1e293b", pot: "#9a5b3c", plant: "#22c55e"
+      },
       arch: {
         bgDark: "#12161f", bgLight: "#eef2f6",
         wood1: "#8d7b68", wood2: "#857463", wood3: "#8a7866",
@@ -689,10 +742,11 @@
         tileHall: "#525c6b", tileBath: "#2b5b70", showerFloor: "#1e6e8a", tileKitchen: "#665c52",
         wallTop: "#e2e8f0", wallA: "#94a3b8", wallB: "#64748b",
         winGlass: "rgba(56,189,248,0.45)", glass: "rgba(56,189,248,0.28)", rail: "#94a3b8",
-        bed: "#6366f1", headboard: "#4f46e5", bedKids: "#0ea5e9", pillow: "#f1f5f9",
+        bed: "#6366f1", headboard: "#4f46e5", creamFurn: "#e2e8f0", bronzeMirror: "#7c6552",
+        oakLight: "#c8a97e", bedKids: "#0ea5e9", pillow: "#f1f5f9",
         woodDark: "#78583c", wardrobe: "#8c694a", tableTop: "#78583c",
         sofa: "#3b82f6", sofa2: "#14b8a6", chair: "#a6805c",
-        ceramic: "#e2e8f0", counter: "#9ca3af", fridge: "#64748b"
+        ceramic: "#e2e8f0", counter: "#9ca3af", fridge: "#64748b", marbleTop: "#e2e8f0", stove: "#1e293b"
       },
       warm: {
         bgDark: "#15120f", bgLight: "#f6f1ea",
@@ -915,7 +969,7 @@
     };
 
     const archSt = createViewer("canvas-arch", { style: "arch", luxury: false, labels: true, spin: false });
-    const finSt  = createViewer("canvas-fin",  { style: "warm", luxury: true,  labels: false, spin: true });
+    const finSt  = createViewer("canvas-fin",  { style: "custom", luxury: true, labels: false, spin: true });
 
     function bindCams(containerId, st) {
       document.querySelectorAll(`#${containerId} button`).forEach(btn => {
